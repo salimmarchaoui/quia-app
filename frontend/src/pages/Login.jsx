@@ -1,18 +1,24 @@
 import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
+import useAuth from "../hooks/useAuth.js";
 
 export default function Login() {
   const navigate = useNavigate();
 
+  const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setError("");
 
-    // fake login
-    if (email && password) {
+    try {
+      await login({ email, password });
       navigate("/quizzes");
+    } catch (err) {
+      setError(err.message || "Erreur de connexion");
     }
   };
 
@@ -20,6 +26,8 @@ export default function Login() {
     <div className="center fade">
       <form className="card form" onSubmit={handleLogin}>
         <h2 className="title">Login 🔐</h2>
+
+        {error && <div className="error-message">{error}</div>}
 
         <input
           type="email"

@@ -25,6 +25,10 @@ const userSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Quiz'
     }],
+    classes: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Class'
+    }],
     badges: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Badge'

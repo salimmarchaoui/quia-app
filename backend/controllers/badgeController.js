@@ -94,6 +94,69 @@ export const getAllBadges = async (req, res) => {
     }
 };
 
+export const getBadgeById = async (req, res) => {
+    try {
+        const badge = await badgeModel.findById(req.params.id);
+        if (!badge) {
+            return res.status(404).json({ error: 'Badge not found' });
+        }
+        res.status(200).json(badge);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+export const createBadge = async (req, res) => {
+    try {
+        const { name, description, icon, requirement, requirementValue, points } = req.body;
+        if (!name || !requirement || !points) {
+            return res.status(400).json({ error: 'Missing badge data' });
+        }
+
+        const badge = await badgeModel.create({
+            name,
+            description: description || '',
+            icon: icon || '🏅',
+            requirement,
+            requirementValue: requirementValue || 1,
+            points
+        });
+
+        res.status(201).json({ message: 'Badge created successfully', badge });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+export const updateBadge = async (req, res) => {
+    try {
+        const badge = await badgeModel.findById(req.params.id);
+        if (!badge) {
+            return res.status(404).json({ error: 'Badge not found' });
+        }
+
+        Object.assign(badge, req.body);
+        await badge.save();
+
+        res.status(200).json({ message: 'Badge updated successfully', badge });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+export const deleteBadge = async (req, res) => {
+    try {
+        const badge = await badgeModel.findByIdAndDelete(req.params.id);
+        if (!badge) {
+            return res.status(404).json({ error: 'Badge not found' });
+        }
+
+        res.status(200).json({ message: 'Badge deleted successfully' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
 export const getUserBadges = async (req, res) => {
     try {
         const user = await userModel.findById(req.user._id).populate('badges');
@@ -103,7 +166,7 @@ export const getUserBadges = async (req, res) => {
     }
 };
 
-export const checkAndAwardBadges = async (userId) => {
+const checkAndAwardBadgesForUser = async (userId) => {
     try {
         const user = await userModel.findById(userId);
         if (!user) return [];
@@ -160,6 +223,15 @@ export const checkAndAwardBadges = async (userId) => {
     } catch (err) {
         console.error('Error checking badges:', err);
         return [];
+    }
+};
+
+export const checkAndAwardBadges = async (req, res) => {
+    try {
+        const earnedBadges = await checkAndAwardBadgesForUser(req.user._id);
+        res.status(200).json({ message: 'Badge check completed', earnedBadges });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
     }
 };
 

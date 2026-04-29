@@ -1,5 +1,6 @@
 import questionModel from '../models/questionModel.js';
 import quizModel from '../models/quizModel.js';
+import userModel from '../models/userModel.js';
 
 export const createQuestion = async (req, res) => {
     try {

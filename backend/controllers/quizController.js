@@ -271,6 +271,32 @@ export const submitQuiz = async (req, res) => {
     }
 };
 
+export const toggleFavoriteQuiz = async (req, res) => {
+    try {
+        const quizId = req.params.id;
+        const quiz = await quizModel.findById(quizId);
+        if (!quiz) {
+            return res.status(404).json({ error: 'Quiz not found' });
+        }
+
+        const user = await userModel.findById(req.user._id);
+        const isFavorited = user.favoriteQuizzes.some((fav) => fav.toString() === quizId);
+
+        const updatedUser = await userModel.findByIdAndUpdate(
+            req.user._id,
+            isFavorited ? { $pull: { favoriteQuizzes: quizId } } : { $addToSet: { favoriteQuizzes: quizId } },
+            { new: true }
+        ).populate('favoriteQuizzes');
+
+        res.status(200).json({
+            message: isFavorited ? 'Quiz removed from favorites' : 'Quiz added to favorites',
+            favoriteQuizzes: updatedUser.favoriteQuizzes
+        });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
 export const getRecentQuizzes = async (req, res) => {
     try {
         const results = await userQuizResultModel.find({ userId: req.user._id })

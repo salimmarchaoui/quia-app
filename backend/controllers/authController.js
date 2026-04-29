@@ -3,6 +3,13 @@ import jwt from 'jsonwebtoken';
 import userModel from '../models/userModel.js';
 import 'dotenv/config';
 
+const getAuthCookieOptions = () => ({
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    maxAge: 24 * 60 * 60 * 1000
+});
+
 export const signup = async (req, res) => {
     try {
         const { name, email, password, role } = req.body;
@@ -36,12 +43,7 @@ export const signup = async (req, res) => {
             { expiresIn: '24h' }
         );
         
-        res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            maxAge: 24 * 60 * 60 * 1000
-        });
+        res.cookie('token', token, getAuthCookieOptions());
         
         res.status(201).json({ 
             message: 'User created successfully', 
@@ -74,12 +76,7 @@ export const login = async (req, res) => {
             { expiresIn: '24h' }
         );
         
-        res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            maxAge: 24 * 60 * 60 * 1000
-        });
+        res.cookie('token', token, getAuthCookieOptions());
         
         res.json({ 
             message: `Welcome back ${user.name}`, 
@@ -93,7 +90,7 @@ export const login = async (req, res) => {
 };
 
 export const logout = async (req, res) => {
-    res.clearCookie('token');
+    res.clearCookie('token', getAuthCookieOptions());
     res.json({ message: 'Logged out successfully' });
 };
 

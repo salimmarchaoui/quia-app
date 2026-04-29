@@ -74,6 +74,75 @@ export const getClassById = async (req, res) => {
     }
 };
 
+export const getClassStudents = async (req, res) => {
+    try {
+        const classObj = await classModel.findById(req.params.id)
+            .populate('students', 'name email totalPoints');
+        
+        if (!classObj) {
+            return res.status(404).json({ error: 'Class not found' });
+        }
+        
+        if (classObj.teacherId.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+        
+        res.status(200).json(classObj.students);
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+export const updateClass = async (req, res) => {
+    try {
+        const classObj = await classModel.findById(req.params.id);
+        if (!classObj) {
+            return res.status(404).json({ error: 'Class not found' });
+        }
+
+        if (classObj.teacherId.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+
+        const { name } = req.body;
+        if (!name) {
+            return res.status(400).json({ error: 'Class name is required' });
+        }
+
+        classObj.name = name;
+        await classObj.save();
+
+        res.status(200).json({ message: 'Class updated successfully', class: classObj });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+export const deleteClass = async (req, res) => {
+    try {
+        const classObj = await classModel.findById(req.params.id);
+        if (!classObj) {
+            return res.status(404).json({ error: 'Class not found' });
+        }
+
+        if (classObj.teacherId.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+
+        await userModel.updateMany(
+            { classes: classObj._id },
+            { $pull: { classes: classObj._id } }
+        );
+
+        await quizModel.deleteMany({ classId: classObj._id });
+        await classObj.remove();
+
+        res.status(200).json({ message: 'Class deleted successfully' });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
 export const joinClass = async (req, res) => {
     try {
         const { accessCode } = req.body;
@@ -132,7 +201,7 @@ export const leaveClass = async (req, res) => {
     }
 };
 
-export const removeStudent = async (req, res) => {
+export const removeStudentFromClass = async (req, res) => {
     try {
         const { classId, studentId } = req.params;
         
@@ -183,7 +252,7 @@ export const getClassQuizzes = async (req, res) => {
     }
 };
 
-export const regenerateAccessCode = async (req, res) => {
+export const generateNewAccessCode = async (req, res) => {
     try {
         const classObj = await classModel.findById(req.params.id);
         

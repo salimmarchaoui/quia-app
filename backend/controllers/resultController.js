@@ -1,6 +1,7 @@
 import userQuizResultModel from '../models/userQuizResultModel.js';
 import quizModel from '../models/quizModel.js';
 import userModel from '../models/userModel.js';
+import classModel from '../models/classModel.js';
 import questionModel from '../models/questionModel.js';
 
 export const getUserResults = async (req, res) => {
@@ -19,6 +20,24 @@ export const getUserResults = async (req, res) => {
         };
         
         res.status(200).json({ results, stats });
+    } catch (err) {
+        res.status(500).json({ error: err.message });
+    }
+};
+
+export const getStatistics = async (req, res) => {
+    try {
+        const results = await userQuizResultModel.find({ userId: req.user._id });
+        
+        const statistics = {
+            totalQuizzesTaken: results.length,
+            averageScore: results.length > 0 ? results.reduce((sum, r) => sum + r.percentage, 0) / results.length : 0,
+            passRate: results.length > 0 ? (results.filter(r => r.passed).length / results.length) * 100 : 0,
+            totalPoints: results.reduce((sum, r) => sum + r.score, 0),
+            bestScore: results.length > 0 ? Math.max(...results.map(r => r.percentage)) : 0
+        };
+        
+        res.status(200).json({ statistics });
     } catch (err) {
         res.status(500).json({ error: err.message });
     }
