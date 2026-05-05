@@ -1,0 +1,98 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 25px;
+  background: linear-gradient(90deg, #0f172a, #1e293b);
+  color: white;
+}
+
+/* LEFT */
+.nav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  background: linear-gradient(135deg, #6366f1, #9333ea);
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 18px;
+}
+
+.nav-left h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.nav-left p {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+/* CENTER */
+.nav-center input {
+  width: 400px;
+  padding: 10px 15px;
+  border-radius: 20px;
+  border: none;
+  outline: none;
+  background: #1e293b;
+  color: white;
+}
+
+/* RIGHT */
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.icon {
+  cursor: pointer;
+  font-size: 18px;
+}
+
+/* PROFILE */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #1e293b;
+  padding: 5px 10px;
+  border-radius: 20px;
+}
+
+.avatar {
+  background: linear-gradient(135deg, #6366f1, #9333ea);
+  padding: 8px;
+  border-radius: 50%;
+  font-size: 12px;
+}
+
+.profile h4 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.profile p {
+  margin: 0;
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* LOGOUT */
+.logout {
+  background: #ef4444;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+
+.logout:hover {
+  background: #dc2626;
+}

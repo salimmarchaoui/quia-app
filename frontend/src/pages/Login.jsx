@@ -1,56 +1,58 @@
-import { useNavigate, Link } from "react-router-dom";
 import { useState } from "react";
-import useAuth from "../hooks/useAuth.js";
+import API from "../api/axios";
+import Input from "../components/Input";
+import Button from "../components/Button";
+import AuthLayout from "../layouts/AuthLayout";
+import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
-  const navigate = useNavigate();
-
-  const { login } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-
-  const handleLogin = async (e) => {
+    const navigate = useNavigate();
+    const [form, setForm] = useState({
+        email: "",
+        password: "",
+    });
+    const validateEmail = (email) => {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+};
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
-
+    if (!validateEmail(form.email)) {
+      alert("Please enter a valid email address.");
+      return;
+    }
     try {
-      await login({ email, password });
-      navigate("/quizzes");
+      const res = await API.post("/auth/login", form);
+        localStorage.setItem("token", res.data.token);
+        navigate("/dashboard");     
+       
     } catch (err) {
-      setError(err.message || "Erreur de connexion");
+      alert(err.response?.data?.msg || "Error");
     }
   };
 
   return (
-    <div className="center fade">
-      <form className="card form" onSubmit={handleLogin}>
-        <h2 className="title">Login 🔐</h2>
+    <AuthLayout>
+      <h2>Login</h2>
 
-        {error && <div className="error-message">{error}</div>}
-
-        <input
-          type="email"
+      <form onSubmit={handleSubmit}>
+        <Input
           placeholder="Email"
-          className="input"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => setForm({ ...form, email: e.target.value })}
         />
 
-        <input
+        <Input
           type="password"
           placeholder="Password"
-          className="input"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => setForm({ ...form, password: e.target.value })}
         />
 
-        <button className="btn">Login</button>
-
-        <p className="switch">
-          Don’t have an account? <Link to="/signup">Signup</Link>
-        </p>
+        <Button text="Login" />
       </form>
-    </div>
+
+      <p>
+        Don't have account? <Link to="/signup">Signup</Link>
+      </p>
+    </AuthLayout>
   );
 }
